@@ -487,7 +487,7 @@ func (bw *BlockWatcher) refreshWitnessMetrics() {
 // changes on round changes.
 func (bw *BlockWatcher) refreshAccountBalances() {
 	for _, validator := range bw.validators {
-		account, err := bw.tronClient.Account.GetAccount(validator.Address)
+		account, err := bw.tronClient.Account.GetAccountInfo(validator.Address)
 		if err != nil {
 			bw.logger.Warnf("failed to refresh account of %s: %v", validator.AccountName, err)
 			continue

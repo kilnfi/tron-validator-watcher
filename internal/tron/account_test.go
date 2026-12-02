@@ -169,6 +169,41 @@ func TestAccountClient_GetAccount(t *testing.T) {
 	})
 }
 
+func TestAccountClient_GetAccountInfo(t *testing.T) {
+	t.Parallel()
+
+	t.Run("WithValidParameters_Should_Not_Read_Witnesses", func(t *testing.T) {
+		t.Parallel()
+
+		mux := http.NewServeMux()
+		mux.HandleFunc("/wallet/getaccount", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			file, err := os.Open("testdata/single_account.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _ = file.Close() }()
+
+			if _, err = io.Copy(w, file); err != nil {
+				t.Fatal(err)
+			}
+		})
+
+		mux.HandleFunc(APIListWitnessesEndpoint, func(w http.ResponseWriter, r *http.Request) {
+			t.Error("GetAccountInfo must not read the witness list")
+		})
+
+		client := setup(t, mux)
+		account, err := client.Account.GetAccountInfo("TQzd66b9EFVHJfZK5AmiVhBjtJvXGeSPPZ")
+
+		require.NoError(t, err)
+		require.Equal(t, "Kiln_Staking", account.AccountName)
+		require.Nil(t, account.WitnessInfo)
+	})
+}
+
 func TestListWitnesses(t *testing.T) {
 	t.Parallel()
 	t.Run("Return_No_Error_When_Valid_Response", func(t *testing.T) {

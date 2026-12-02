@@ -78,6 +78,64 @@ func (_c *AccountClient_GetAccount_Call) RunAndReturn(run func(string) (*tron.Ac
 	return _c
 }
 
+// GetAccountInfo provides a mock function with given fields: address
+func (_m *AccountClient) GetAccountInfo(address string) (*tron.Account, error) {
+	ret := _m.Called(address)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetAccountInfo")
+	}
+
+	var r0 *tron.Account
+	var r1 error
+	if rf, ok := ret.Get(0).(func(string) (*tron.Account, error)); ok {
+		return rf(address)
+	}
+	if rf, ok := ret.Get(0).(func(string) *tron.Account); ok {
+		r0 = rf(address)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*tron.Account)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(string) error); ok {
+		r1 = rf(address)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// AccountClient_GetAccountInfo_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAccountInfo'
+type AccountClient_GetAccountInfo_Call struct {
+	*mock.Call
+}
+
+// GetAccountInfo is a helper method to define mock.On call
+//   - address string
+func (_e *AccountClient_Expecter) GetAccountInfo(address interface{}) *AccountClient_GetAccountInfo_Call {
+	return &AccountClient_GetAccountInfo_Call{Call: _e.mock.On("GetAccountInfo", address)}
+}
+
+func (_c *AccountClient_GetAccountInfo_Call) Run(run func(address string)) *AccountClient_GetAccountInfo_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run(args[0].(string))
+	})
+	return _c
+}
+
+func (_c *AccountClient_GetAccountInfo_Call) Return(_a0 *tron.Account, _a1 error) *AccountClient_GetAccountInfo_Call {
+	_c.Call.Return(_a0, _a1)
+	return _c
+}
+
+func (_c *AccountClient_GetAccountInfo_Call) RunAndReturn(run func(string) (*tron.Account, error)) *AccountClient_GetAccountInfo_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetWitnesses provides a mock function with given fields: address
 func (_m *AccountClient) GetWitnesses(address string) (*tron.Witness, error) {
 	ret := _m.Called(address)
