@@ -94,6 +94,7 @@ func TestStart(t *testing.T) {
 		// mocks clients
 		mockNetwork := mocks.NewNetworkClient(t)
 		mockAccount := mocks.NewAccountClient(t)
+		mockAccount.EXPECT().GetAccount(validators[0].Address).Return(&validators[0], nil).Once()
 
 		// mocks expectations
 		mockNetwork.EXPECT().GetBlockByNumber(mock.Anything, startBlock.BlockHeader.RawData.Number).Return(startBlock, nil)
@@ -188,6 +189,7 @@ func TestStart(t *testing.T) {
 		// mocks clients
 		mockNetwork := mocks.NewNetworkClient(t)
 		mockAccount := mocks.NewAccountClient(t)
+		mockAccount.EXPECT().GetAccount(validators[0].Address).Return(&validators[0], nil).Once()
 
 		// mocks expectations
 		mockNetwork.EXPECT().GetBlockByNumber(mock.Anything, startBlock.BlockHeader.RawData.Number).Return(startBlock, nil)
@@ -299,6 +301,7 @@ func TestStart(t *testing.T) {
 		// mocks clients
 		mockNetwork := mocks.NewNetworkClient(t)
 		mockAccount := mocks.NewAccountClient(t)
+		mockAccount.EXPECT().GetAccount(validators[0].Address).Return(&validators[0], nil).Once()
 
 		// mocks expectations
 		mockNetwork.EXPECT().GetBlockByNumber(mock.Anything, startBlock.BlockHeader.RawData.Number).Return(startBlock, nil)
@@ -474,6 +477,7 @@ func TestStart(t *testing.T) {
 		// mocks clients
 		mockNetwork := mocks.NewNetworkClient(t)
 		mockAccount := mocks.NewAccountClient(t)
+		mockAccount.EXPECT().GetAccount(validators[0].Address).Return(&validators[0], nil).Once()
 
 		// mocks expectations
 		mockNetwork.EXPECT().GetBlockByNumber(mock.Anything, startBlock.BlockHeader.RawData.Number).Return(startBlock, nil).Once()
@@ -564,6 +568,7 @@ func TestStart(t *testing.T) {
 		// mocks clients
 		mockNetwork := mocks.NewNetworkClient(t)
 		mockAccount := mocks.NewAccountClient(t)
+		mockAccount.EXPECT().GetAccount(validators[0].Address).Return(&validators[0], nil).Once()
 
 		// mocks expectations
 		mockNetwork.EXPECT().GetBlockByNumber(mock.Anything, startBlock.BlockHeader.RawData.Number).Return(startBlock, nil).Once()
@@ -664,6 +669,7 @@ func TestStart(t *testing.T) {
 		// mocks clients
 		mockNetwork := mocks.NewNetworkClient(t)
 		mockAccount := mocks.NewAccountClient(t)
+		mockAccount.EXPECT().GetAccount(validators[0].Address).Return(&validators[0], nil).Once()
 
 		// mocks expectations
 		mockNetwork.EXPECT().GetBlockByNumber(mock.Anything, startBlock.BlockHeader.RawData.Number).Return(startBlock, nil).Once()
@@ -772,6 +778,7 @@ func TestStart(t *testing.T) {
 		// mocks clients
 		mockNetwork := mocks.NewNetworkClient(t)
 		mockAccount := mocks.NewAccountClient(t)
+		mockAccount.EXPECT().GetAccount(validators[0].Address).Return(&validators[0], nil).Once()
 
 		// mocks expectations
 		mockNetwork.EXPECT().GetBlockByNumber(mock.Anything, startBlock.BlockHeader.RawData.Number).Return(startBlock, nil).Once()
@@ -860,6 +867,7 @@ func TestStart(t *testing.T) {
 		// mocks clients
 		mockNetwork := mocks.NewNetworkClient(t)
 		mockAccount := mocks.NewAccountClient(t)
+		mockAccount.EXPECT().GetAccount(validators[0].Address).Return(&validators[0], nil).Once()
 
 		// mocks expectations
 		mockNetwork.EXPECT().GetBlockByNumber(mock.Anything, startBlock.BlockHeader.RawData.Number).Return(startBlock, nil).Once()
