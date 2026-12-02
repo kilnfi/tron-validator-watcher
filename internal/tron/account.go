@@ -14,6 +14,7 @@ import (
 
 type AccountClient interface {
 	GetAccount(address string) (*Account, error)
+	GetAccountInfo(address string) (*Account, error)
 	ListWitnesses() (*Witnesses, error)
 	GetWitnesses(address string) (*Witness, error)
 	GetBrokerage(address string) (int, error)
@@ -27,7 +28,25 @@ func NewAccountClient(client *Client) *AccountClientImpl {
 	return &AccountClientImpl{client: client}
 }
 
+// GetAccount returns the account enriched with its witness info (rank, votes),
+// which costs a full witness list read on top of the account read.
 func (c *AccountClientImpl) GetAccount(address string) (*Account, error) {
+	account, err := c.GetAccountInfo(address)
+	if err != nil {
+		return nil, err
+	}
+
+	witnessInfo, err := c.GetWitnesses(ConvertAddressToHex(address))
+	if err != nil {
+		return nil, fmt.Errorf("GetAccount: failed to retrieve witness info (address: %s, error: %w)", address, err)
+	}
+	account.WitnessInfo = witnessInfo
+
+	return account, nil
+}
+
+// GetAccountInfo returns the on-chain account only, without the witness info.
+func (c *AccountClientImpl) GetAccountInfo(address string) (*Account, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -67,12 +86,6 @@ func (c *AccountClientImpl) GetAccount(address string) (*Account, error) {
 	if err := json.Unmarshal(resBody, account); err != nil {
 		return nil, fmt.Errorf("GetAccount: failed to decode response (address: %s, error: %w)", address, err)
 	}
-
-	witnessInfo, err := c.GetWitnesses(ConvertAddressToHex(address))
-	if err != nil {
-		return nil, fmt.Errorf("GetAccount: failed to retrieve witness info (address: %s, error: %w)", address, err)
-	}
-	account.WitnessInfo = witnessInfo
 
 	return account, nil
 }

@@ -127,9 +127,10 @@ func (bw *BlockWatcher) start(ctx context.Context) error {
 	bw.metrics.UpdateNodeUp(true)
 	bw.metrics.UpdateNodeHeadBlock(float64(block.BlockHeader.RawData.Number))
 
-	// Keep the vote/rank metrics fresh on every tick (they change continuously),
-	// unlike the account metrics which are only refreshed on round changes.
+	// Keep the vote/rank and balance/reward metrics fresh on every tick (they
+	// change continuously); brokerage and next maintenance stay on round changes.
 	bw.refreshWitnessMetrics()
+	bw.refreshAccountBalances()
 
 	roundChanged := false
 	progress := bw.roundProgress
@@ -476,6 +477,22 @@ func (bw *BlockWatcher) refreshWitnessMetrics() {
 	}
 	if bw.store != nil {
 		bw.store.SetVotesMargin(margins)
+	}
+}
+
+// refreshAccountBalances re-reads each monitored account and records its
+// balance and reward metrics. The rewards to claim grow with every block, so
+// waiting for the next round change would leave them up to 6 hours behind. It
+// is best-effort and leaves bw.validators untouched, so the producer set only
+// changes on round changes.
+func (bw *BlockWatcher) refreshAccountBalances() {
+	for _, validator := range bw.validators {
+		account, err := bw.tronClient.Account.GetAccountInfo(validator.Address)
+		if err != nil {
+			bw.logger.Warnf("failed to refresh account of %s: %v", validator.AccountName, err)
+			continue
+		}
+		bw.metrics.UpdateAccountMetrics(validator.AccountName, validator.Address, *account)
 	}
 }
 
