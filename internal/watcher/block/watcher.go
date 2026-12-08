@@ -97,7 +97,7 @@ func (bw *BlockWatcher) Start(ctx context.Context) error {
 	}
 
 	if bw.store != nil {
-		bw.store.SetValidators(bw.filteredValidators)
+		bw.store.SetValidators(bw.validators)
 		bw.store.ResetEpoch(bw.epoch)
 	}
 
@@ -408,7 +408,7 @@ func (bw *BlockWatcher) handleRoundChanged(ctx context.Context, block *tron.Bloc
 	}
 
 	if bw.store != nil {
-		bw.store.SetValidators(bw.filteredValidators)
+		bw.store.SetValidators(bw.validators)
 		bw.store.ResetEpoch(bw.epoch)
 	}
 
@@ -483,16 +483,25 @@ func (bw *BlockWatcher) refreshWitnessMetrics() {
 // refreshAccountBalances re-reads each monitored account and records its
 // balance and reward metrics. The rewards to claim grow with every block, so
 // waiting for the next round change would leave them up to 6 hours behind. It
-// is best-effort and leaves bw.validators untouched, so the producer set only
-// changes on round changes.
+// is best-effort and keeps the witness info of the last round change, so the
+// producer set only changes on round changes.
 func (bw *BlockWatcher) refreshAccountBalances() {
-	for _, validator := range bw.validators {
+	validators := make(tron.AccountList, len(bw.validators))
+	copy(validators, bw.validators)
+	for i, validator := range validators {
 		account, err := bw.tronClient.Account.GetAccountInfo(validator.Address)
 		if err != nil {
 			bw.logger.Warnf("failed to refresh account of %s: %v", validator.AccountName, err)
 			continue
 		}
 		bw.metrics.UpdateAccountMetrics(validator.AccountName, validator.Address, *account)
+		account.WitnessInfo = validator.WitnessInfo
+		validators[i] = *account
+	}
+	// A new slice, so the status store never reads a list being written.
+	bw.validators = validators
+	if bw.store != nil {
+		bw.store.SetValidators(bw.validators)
 	}
 }
 

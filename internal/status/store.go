@@ -160,7 +160,7 @@ func (s *Store) Get() Status {
 		witnessID = (slot % (n * int64(tron.SingleRepeat))) / int64(tron.SingleRepeat)
 	}
 	for _, v := range s.validators {
-		if v.WitnessInfo != nil && v.WitnessInfo.Rank == int(witnessID+1) {
+		if v.WitnessInfo != nil && v.WitnessInfo.IsJobs && v.WitnessInfo.Rank == int(witnessID+1) {
 			isOurSlot = true
 			currentLeader = v.AccountName
 			break
@@ -185,7 +185,8 @@ func (s *Store) Get() Status {
 		n := int64(s.totalSRs)
 		rotation := n * int64(tron.BlockTime) * 1000
 		for _, v := range s.validators {
-			if v.WitnessInfo == nil {
+			// An SR outside the active set (rank > total SRs) has no slot.
+			if v.WitnessInfo == nil || !v.WitnessInfo.IsJobs {
 				nextSlotPerValidator[v.Address] = -1
 				continue
 			}
